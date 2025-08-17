@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Point Centroid Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #e0e7ff 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #64748b;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.5);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            background: white;
+            color: #1e40af;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .input-field {
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #f8fafc;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            resize: vertical;
+            margin-bottom: 16px;
+        }
+
+        .textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .file-upload {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 48px 24px;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        .file-upload:hover {
+            border-color: #3b82f6;
+            background: #f8fafc;
+        }
+
+        .file-upload.dragover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .results-placeholder {
+            text-align: center;
+            padding: 64px 24px;
+            color: #94a3b8;
+        }
+
+        .results-active {
+            display: none;
+        }
+
+        .results-active.show {
+            display: block;
+        }
+
+        .coordinate-display {
+            background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .coordinate-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .coordinate-item {
+            text-align: center;
+        }
+
+        .coordinate-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .x-badge { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .y-badge { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+        .z-badge { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+
+        .coordinate-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stats-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .points-table {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            margin-top: 24px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #374151;
+            position: sticky;
+            top: 0;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: white;
+            border-radius: 8px;
+            padding: 16px 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #10b981;
+            z-index: 1000;
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .toast-message {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🧭 3D Point Centroid Calculator</h1>
+            <p>Calculate center points from 3D coordinates - Best fit analysis</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Input Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Input 3D Points</h2>
+                    <p class="card-description">Enter your 3D coordinates using any of the methods below</p>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('manual')">Manual Entry</button>
+                    <button class="tab" onclick="switchTab('bulk')">Bulk Input</button>
+                    <button class="tab" onclick="switchTab('file')">File Upload</button>
+                </div>
+
+                <!-- Manual Entry Tab -->
+                <div id="manual-tab" class="tab-content active">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label class="input-label">X Coordinate</label>
+                            <input type="number" id="x-input" class="input-field" placeholder="0.00" step="any">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Y Coordinate</label>
+                            <input type="number" id="y-input" class="input-field" placeholder="0.00" step="any">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Z Coordinate</label>
+                            <input type="number" id="z-input" class="input-field" placeholder="0.00" step="any">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addPoint()" style="width: 100%;">
+                        ➕ Add Point
+                    </button>
+                </div>
+
+                <!-- Bulk Input Tab -->
+                <div id="bulk-tab" class="tab-content">
+                    <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 12px;">
+                        Enter one point per line. Supported formats: "1,2,3" or "1 2 3" or "1	2	3"
+                    </p>
+                    <textarea id="bulk-textarea" class="textarea" placeholder="1.5, 2.0, 3.2&#10;4.1, 5.3, 6.0&#10;7.8, 8.2, 9.1"></textarea>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-success" onclick="processBulkInput()" style="flex: 1;">
+                            📤 Process Points
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearBulkInput()">Clear</button>
+                    </div>
+                </div>
+
+                <!-- File Upload Tab -->
+                <div id="file-tab" class="tab-content">
+                    <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 16px;">
+                        Supported formats: .txt, .csv, .dat (with X, Y, Z coordinates per line)
+                    </p>
+                    <div class="file-upload" onclick="document.getElementById('file-input').click()" 
+                         ondrop="handleFileDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                        <div style="font-size: 3rem; margin-bottom: 16px;">📄</div>
+                        <p style="font-size: 1.1rem; font-weight: 600; margin-bottom: 8px;">Drag and drop your file here</p>
+                        <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 16px;">or</p>
+                        <button class="btn btn-secondary">📁 Choose File</button>
+                    </div>
+                    <input type="file" id="file-input" accept=".txt,.csv,.dat" style="display: none;" onchange="handleFileSelect(event)">
+                    <button class="btn btn-secondary" onclick="downloadSample()" style="width: 100%;">
+                        📥 Download Sample File
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🎯 Calculation Results</h2>
+                    <p class="card-description">Results will appear here when you add 3D points</p>
+                </div>
+
+                <div id="results-placeholder" class="results-placeholder">
+                    <div style="font-size: 4rem; margin-bottom: 16px;">📊</div>
+                    <p style="font-size: 1.2rem; font-weight: 600; margin-bottom: 8px;">No points added yet</p>
+                    <p>Add some 3D coordinates to see the centroid calculation</p>
+                </div>
+
+                <div id="results-active" class="results-active">
+                    <div class="coordinate-display">
+                        <h3 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                            📦 Center Coordinates
+                        </h3>
+                        <div class="coordinate-grid">
+                            <div class="coordinate-item">
+                                <span class="coordinate-badge x-badge">X</span>
+                                <div class="coordinate-value" id="centroid-x">0.0000</div>
+                            </div>
+                            <div class="coordinate-item">
+                                <span class="coordinate-badge y-badge">Y</span>
+                                <div class="coordinate-value" id="centroid-y">0.0000</div>
+                            </div>
+                            <div class="coordinate-item">
+                                <span class="coordinate-badge z-badge">Z</span>
+                                <div class="coordinate-value" id="centroid-z">0.0000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr style="border: none; height: 1px; background: #e2e8f0; margin: 24px 0;">
+
+                    <h3 style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                        📏 Statistics
+                    </h3>
+                    <div class="stats-grid">
+                        <div class="stat-row">
+                            <span class="stat-label">Total Points</span>
+                            <span class="stat-value" id="total-points">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">X Range</span>
+                            <span class="stat-value" id="x-range">0.00 to 0.00</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Y Range</span>
+                            <span class="stat-value" id="y-range">0.00 to 0.00</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Z Range</span>
+                            <span class="stat-value" id="z-range">0.00 to 0.00</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Bounding Volume</span>
+                            <span class="stat-value" id="bounding-volume">0.00 cubic units</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Points Table -->
+        <div id="points-table-container" class="card" style="display: none;">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h2 class="card-title">Points List</h2>
+                    <p class="card-description">
+                        <span id="points-count">0</span> points added
+                    </p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-success" onclick="exportPoints()">📥 Export</button>
+                    <button class="btn btn-secondary" onclick="clearAllPoints()">🔄 Clear All</button>
+                </div>
+            </div>
+            <div class="points-table">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th style="color: #dc2626;">X</th>
+                            <th style="color: #16a34a;">Y</th>
+                            <th style="color: #2563eb;">Z</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="points-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-title" id="toast-title"></div>
+        <div class="toast-message" id="toast-message"></div>
+    </div>
+
+    <script>
+        let points = [];
+        let currentTab = 'manual';
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            currentTab = tabName;
+        }
+
+        function addPoint() {
+            const x = parseFloat(document.getElementById('x-input').value);
+            const y = parseFloat(document.getElementById('y-input').value);
+            const z = parseFloat(document.getElementById('z-input').value);
+
+            if (isNaN(x) || isNaN(y) || isNaN(z)) {
+                showToast('Invalid Input', 'Please enter valid numeric values for all coordinates', 'error');
+                return;
+            }
+
+            const point = { x, y, z, id: Date.now() };
+            points.push(point);
+
+            // Clear inputs
+            document.getElementById('x-input').value = '';
+            document.getElementById('y-input').value = '';
+            document.getElementById('z-input').value = '';
+
+            updateResults();
+            showToast('Point Added', `Added point (${x}, ${y}, ${z})`);
+        }
+
+        function processBulkInput() {
+            const text = document.getElementById('bulk-textarea').value.trim();
+            if (!text) {
+                showToast('No Input', 'Please enter some coordinates to process', 'error');
+                return;
+            }
+
+            const lines = text.split('\n');
+            const newPoints = [];
+            let errors = 0;
+
+            lines.forEach((line, index) => {
+                const trimmedLine = line.trim();
+                if (trimmedLine === '') return;
+
+                const coords = trimmedLine.split(/[,\s\t]+/).map(s => s.trim()).filter(s => s !== '');
+                
+                if (coords.length !== 3) {
+                    errors++;
+                    return;
+                }
+
+                const [x, y, z] = coords.map(parseFloat);
+                
+                if (isNaN(x) || isNaN(y) || isNaN(z)) {
+                    errors++;
+                    return;
+                }
+
+                newPoints.push({ x, y, z, id: Date.now() + index });
+            });
+
+            if (newPoints.length === 0) {
+                showToast('No Valid Points', 'No valid coordinates found in the input', 'error');
+                return;
+            }
+
+            points = newPoints;
+            document.getElementById('bulk-textarea').value = '';
+            updateResults();
+            showToast('Points Processed', `Successfully processed ${newPoints.length} points${errors > 0 ? ` (${errors} lines skipped)` : ''}`);
+        }
+
+        function clearBulkInput() {
+            document.getElementById('bulk-textarea').value = '';
+        }
+
+        function handleFileDrop(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.target.classList.remove('dragover');
+
+            const files = event.dataTransfer.files;
+            if (files.length > 0) {
+                processFile(files[0]);
+            }
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.target.classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.target.classList.remove('dragover');
+        }
+
+        function handleFileSelect(event) {
+            if (event.target.files.length > 0) {
+                processFile(event.target.files[0]);
+            }
+        }
+
+        function processFile(file) {
+            const validTypes = ['txt', 'csv', 'dat'];
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+            
+            if (!validTypes.includes(fileExtension)) {
+                showToast('Invalid File Type', 'Please upload a .txt, .csv, or .dat file', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                const lines = text.trim().split('\n');
+                const newPoints = [];
+                let errors = 0;
+
+                lines.forEach((line, index) => {
+                    const trimmedLine = line.trim();
+                    if (trimmedLine === '' || trimmedLine.startsWith('#') || trimmedLine.toLowerCase().includes('x')) return;
+
+                    const coords = trimmedLine.split(/[,;\s\t]+/).map(s => s.trim()).filter(s => s !== '');
+                    
+                    if (coords.length < 3) {
+                        errors++;
+                        return;
+                    }
+
+                    const [x, y, z] = coords.slice(0, 3).map(parseFloat);
+                    
+                    if (isNaN(x) || isNaN(y) || isNaN(z)) {
+                        errors++;
+                        return;
+                    }
+
+                    newPoints.push({ x, y, z, id: Date.now() + index });
+                });
+
+                if (newPoints.length === 0) {
+                    showToast('No Points Found', 'No valid coordinates found in the file', 'error');
+                    return;
+                }
+
+                points = newPoints;
+                updateResults();
+                showToast('File Uploaded', `Successfully loaded ${newPoints.length} points from ${file.name}${errors > 0 ? ` (${errors} lines skipped)` : ''}`);
+            };
+
+            reader.readAsText(file);
+        }
+
+        function downloadSample() {
+            const sampleData = `# Sample 3D Points File
+# Format: X, Y, Z (one point per line)
+1.0, 2.0, 3.0
+4.5, 5.2, 6.8
+7.1, 8.0, 9.3
+10.2, 11.5, 12.1
+-1.5, -2.3, 4.7`;
+
+            const blob = new Blob([sampleData], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sample_points.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Sample Downloaded', 'Sample file downloaded successfully');
+        }
+
+        function calculateCentroid() {
+            if (points.length === 0) return null;
+
+            const sumX = points.reduce((sum, point) => sum + point.x, 0);
+            const sumY = points.reduce((sum, point) => sum + point.y, 0);
+            const sumZ = points.reduce((sum, point) => sum + point.z, 0);
+
+            const centroid = {
+                x: sumX / points.length,
+                y: sumY / points.length,
+                z: sumZ / points.length
+            };
+
+            const xValues = points.map(p => p.x);
+            const yValues = points.map(p => p.y);
+            const zValues = points.map(p => p.z);
+
+            const ranges = {
+                x: { min: Math.min(...xValues), max: Math.max(...xValues) },
+                y: { min: Math.min(...yValues), max: Math.max(...yValues) },
+                z: { min: Math.min(...zValues), max: Math.max(...zValues) }
+            };
+
+            const width = ranges.x.max - ranges.x.min;
+            const height = ranges.y.max - ranges.y.min;
+            const depth = ranges.z.max - ranges.z.min;
+            const boundingVolume = width * height * depth;
+
+            return {
+                centroid,
+                stats: {
+                    totalPoints: points.length,
+                    ranges,
+                    boundingVolume: boundingVolume || 0
+                }
+            };
+        }
+
+        function updateResults() {
+            const results = calculateCentroid();
+            
+            if (!results || points.length === 0) {
+                document.getElementById('results-placeholder').style.display = 'block';
+                document.getElementById('results-active').classList.remove('show');
+                document.getElementById('points-table-container').style.display = 'none';
+                return;
+            }
+
+            // Hide placeholder and show results
+            document.getElementById('results-placeholder').style.display = 'none';
+            document.getElementById('results-active').classList.add('show');
+            document.getElementById('points-table-container').style.display = 'block';
+
+            // Update centroid display
+            document.getElementById('centroid-x').textContent = results.centroid.x.toFixed(4);
+            document.getElementById('centroid-y').textContent = results.centroid.y.toFixed(4);
+            document.getElementById('centroid-z').textContent = results.centroid.z.toFixed(4);
+
+            // Update statistics
+            document.getElementById('total-points').textContent = results.stats.totalPoints;
+            document.getElementById('x-range').textContent = `${results.stats.ranges.x.min.toFixed(2)} to ${results.stats.ranges.x.max.toFixed(2)}`;
+            document.getElementById('y-range').textContent = `${results.stats.ranges.y.min.toFixed(2)} to ${results.stats.ranges.y.max.toFixed(2)}`;
+            document.getElementById('z-range').textContent = `${results.stats.ranges.z.min.toFixed(2)} to ${results.stats.ranges.z.max.toFixed(2)}`;
+            document.getElementById('bounding-volume').textContent = `${results.stats.boundingVolume.toFixed(2)} cubic units`;
+
+            // Update points count
+            document.getElementById('points-count').textContent = points.length;
+
+            // Update points table
+            updatePointsTable();
+        }
+
+        function updatePointsTable() {
+            const tbody = document.getElementById('points-tbody');
+            tbody.innerHTML = '';
+
+            points.forEach((point, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="font-weight: 600; color: #64748b;">${index + 1}</td>
+                    <td style="font-family: 'Courier New', monospace;">${point.x.toFixed(4)}</td>
+                    <td style="font-family: 'Courier New', monospace;">${point.y.toFixed(4)}</td>
+                    <td style="font-family: 'Courier New', monospace;">${point.z.toFixed(4)}</td>
+                    <td><button class="delete-btn" onclick="removePoint(${point.id})">🗑️</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function removePoint(pointId) {
+            points = points.filter(point => point.id !== pointId);
+            updateResults();
+            showToast('Point Removed', 'Point has been removed from the list');
+        }
+
+        function clearAllPoints() {
+            points = [];
+            updateResults();
+            showToast('All Points Cleared', 'All points have been removed');
+        }
+
+        function exportPoints() {
+            if (points.length === 0) {
+                showToast('No Points to Export', 'Add some points first', 'error');
+                return;
+            }
+
+            const csvContent = points.map(point => `${point.x},${point.y},${point.z}`).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'exported_points.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Points Exported', `Exported ${points.length} points to CSV file`);
+        }
+
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-message').textContent = message;
+            
+            toast.className = `toast show ${type}`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && currentTab === 'manual') {
+                const activeElement = document.activeElement;
+                if (activeElement && activeElement.type === 'number') {
+                    addPoint();
+                }
+            }
+        });
+
+        // Initialize
+        updateResults();
+    </script>
+</body>
+</html>
